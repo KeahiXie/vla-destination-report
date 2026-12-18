@@ -108,21 +108,21 @@
    "matches": true
   },
   {
-   "section": "3.1",
+   "section": "Appendix C",
    "claim": "groups of layers at the tokens after the noun that hold a layer 14 to 19 (first 20 states)",
    "report": "11 to 17 of 20",
    "computed": "11 to 17 of 20",
    "matches": true
   },
   {
-   "section": "3.1",
+   "section": "Appendix C",
    "claim": "group layers 20 to 23, activation swap (first 20 states)",
    "report": "2 of 20",
    "computed": "2 of 20",
    "matches": true
   },
   {
-   "section": "3.1",
+   "section": "Appendix C",
    "claim": "group layers 24 to 31, activation swap (first 20 states)",
    "report": "0 of 20",
    "computed": "0 of 20",
@@ -136,49 +136,49 @@
    "matches": true
   },
   {
-   "section": "3.2",
+   "section": "Appendix C",
    "claim": "KV layers 20 to 31",
    "report": "26 of 55",
    "computed": "26 of 55",
    "matches": true
   },
   {
-   "section": "3.2",
+   "section": "Appendix C",
    "claim": "KV layers 21 to 31",
    "report": "10 of 55",
    "computed": "10 of 55",
    "matches": true
   },
   {
-   "section": "3.2",
+   "section": "Appendix C",
    "claim": "KV layers L to 31, L = 22 to 30",
    "report": "0",
    "computed": "0",
    "matches": true
   },
   {
-   "section": "3.2",
+   "section": "Appendix C",
    "claim": "KV layers 0 to L, L = 1 to 20",
    "report": "0",
    "computed": "0",
    "matches": true
   },
   {
-   "section": "3.2",
+   "section": "Appendix C",
    "claim": "KV layers 0 to 21",
    "report": "11 of 55",
    "computed": "11 of 55",
    "matches": true
   },
   {
-   "section": "3.2",
+   "section": "Appendix C",
    "claim": "KV layers 0 to 22",
    "report": "24 of 55",
    "computed": "24 of 55",
    "matches": true
   },
   {
-   "section": "3.2",
+   "section": "Appendix C",
    "claim": "KV layers 0 to 23",
    "report": "40 of 55",
    "computed": "40 of 55",
@@ -220,14 +220,14 @@
    "matches": true
   },
   {
-   "section": "3.2",
+   "section": "Appendix C",
    "claim": "KV noun, all 32 layers",
    "report": "0 of 55",
    "computed": "0 of 55",
    "matches": true
   },
   {
-   "section": "3.2",
+   "section": "Appendix C",
    "claim": "KV last, all 32 layers",
    "report": "0 of 55",
    "computed": "0 of 55",
@@ -318,7 +318,7 @@
    "matches": true
   },
   {
-   "section": "4.1",
+   "section": "4.3",
    "claim": "normal runs of all 40 LIBERO tasks that complete their task",
    "report": "722 of 800",
    "computed": "722 of 800",

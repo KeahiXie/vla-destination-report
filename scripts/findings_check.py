@@ -14,7 +14,7 @@ Also checked, from saved result files kept in this repository (sha256 checked; t
   evidence/experiment_E/main/summary/summary.md        Experiment E (GPU job 9): the late instruction change, Table 2 row 6
   evidence/experiment_H/job13/summary/summary.md       Experiment H Part A (GPU job 13): Experiment D's best probe on E's runs
   evidence/experiment_AB/main/summary/a_offline_cells.csv  Experiment A offline single-position swaps (GPU job 5), Section 3.1
-and from data/cache/job13_cache.json.gz: the normal runs of all 40 LIBERO tasks (Section 4.1).
+and from data/cache/job13_cache.json.gz: the normal runs of all 40 LIBERO tasks (Section 4.3).
 It also writes the data behind Figures 1 to 3 as CSV files in experiments/figures/.
 
 Usage: python -m scripts.findings_check [--config config/cpu.yaml]
@@ -138,30 +138,30 @@ def main():
         by[k][0] += bool(r["landed_on_swapped_in_target"])
         by[k][1] += 1
     with_14_19 = [v[0] for k, v in by.items() if any(14 <= L <= 19 for L in k)]
-    add("3.1", "groups of layers at the tokens after the noun that hold a layer 14 to 19 (first 20 states)",
+    add("Appendix C", "groups of layers at the tokens after the noun that hold a layer 14 to 19 (first 20 states)",
         "11 to 17 of 20", f"{min(with_14_19)} to {max(with_14_19)} of 20", (min(with_14_19), max(with_14_19)) == (11, 17))
-    exact("3.1", "group layers 20 to 23, activation swap (first 20 states)", 2, 20, tuple(by[tuple(range(20, 24))]))
-    exact("3.1", "group layers 24 to 31, activation swap (first 20 states)", 0, 20, tuple(by[tuple(range(24, 32))]))
+    exact("Appendix C", "group layers 20 to 23, activation swap (first 20 states)", 2, 20, tuple(by[tuple(range(20, 24))]))
+    exact("Appendix C", "group layers 24 to 31, activation swap (first 20 states)", 0, 20, tuple(by[tuple(range(24, 32))]))
 
     # 3.2 KV swap at the tokens after the noun
     kv1 = [one_layer("kv_swap", AFTER, L) for L in range(32)]
     add("3.2", "KV swap, one layer, every layer", "0 of 55", f"max {max(c[0] for c in kv1)} (runs per layer {min(c[1] for c in kv1)} to {max(c[1] for c in kv1)})",
         max(c[0] for c in kv1) == 0)
     for L, k in ((20, 26), (21, 10)):
-        exact("3.2", f"KV layers {L} to 31", k, 55, kv(range(L, 32)))
+        exact("Appendix C", f"KV layers {L} to 31", k, 55, kv(range(L, 32)))
     z = [kv(range(L, 32))[0] for L in range(22, 31)]
-    add("3.2", "KV layers L to 31, L = 22 to 30", "0", str(max(z)), max(z) == 0)
+    add("Appendix C", "KV layers L to 31, L = 22 to 30", "0", str(max(z)), max(z) == 0)
     z = [kv(range(0, L + 1))[0] for L in range(1, 21)]
-    add("3.2", "KV layers 0 to L, L = 1 to 20", "0", str(max(z)), max(z) == 0)
+    add("Appendix C", "KV layers 0 to L, L = 1 to 20", "0", str(max(z)), max(z) == 0)
     for L, k in ((21, 11), (22, 24), (23, 40)):
-        exact("3.2", f"KV layers 0 to {L}", k, 55, kv(range(0, L + 1)))
+        exact("Appendix C", f"KV layers 0 to {L}", k, 55, kv(range(0, L + 1)))
     exact("3.2", "KV layers 20 to 23 alone", 25, 55, kv(range(20, 24)))
     exact("3.2", "KV layers 20 to 21", 1, 55, kv((20, 21)))
     exact("3.2", "KV layers 22 to 23", 0, 55, kv((22, 23)))
     exact("3.2", "KV layers 16 to 23", 38, 55, kv(range(16, 24)))
     exact("3.2", "KV layers 16 to 19", 0, 55, kv(range(16, 20)))
     for g in ("noun", "last"):
-        exact("3.2", f"KV {g}, all 32 layers", 0, 55,
+        exact("Appendix C", f"KV {g}, all 32 layers", 0, 55,
               count(lambda r, g=g: r.get("phase") == "kv_all_layers" and r["group"] == g))
 
     # 3.3 readable and hidden parts, six places
@@ -211,11 +211,11 @@ def main():
     add("Table 2", "late change: the probe that was best on swap runs (all action tokens, layer 23; job 13 Part A)", "49% of 59",
         f"{float(m.group(1)):.1f}% of {m.group(2)}", round(float(m.group(1))) == 49 and m.group(2) == "59")
 
-    # Section 4.1: normal runs of the 40 LIBERO tasks (job 13 Part C)
+    # Section 4.3: normal runs of the 40 LIBERO tasks (job 13 Part C)
     job13 = json.loads(gzip.decompress((ROOT / "data/cache/job13_cache.json.gz").read_bytes()))["runs"]
     job13 = job13 if isinstance(job13, list) else list(job13.values())
     c = [r for r in job13 if r["part"] == "C" and r["kind"] == "normal"]
-    exact("4.1", "normal runs of all 40 LIBERO tasks that complete their task", 722, 800,
+    exact("4.3", "normal runs of all 40 LIBERO tasks that complete their task", 722, 800,
           (sum(bool(r["check_passed"]) for r in c), len(c)))
 
     # Data behind Figures 1 to 3
@@ -241,7 +241,7 @@ def main():
 
     OUT.mkdir(exist_ok=True)
     ok = all(r["matches"] for r in rows)
-    lines = ["# Section 3 of the report (and Table 2 row 6, Section 4.1 run counts), recounted from the saved runs", "",
+    lines = ["# Results from saved runs (Sections 2–3, Section 4.3, Table 2 and Appendix C)", "",
              f"Source: `{CACHE.relative_to(ROOT)}` ({len(runs)} runs, sha256 checked). "
              f"{sum(r['matches'] for r in rows)} of {len(rows)} numbers match the report.", "",
              "| section | claim | report | recounted | match |", "|---|---|---|---|---|"]

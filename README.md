@@ -1,157 +1,152 @@
-# vla-destination-report
+# Where Is the Robot Going?
 
-Code and cached data for the ECE 532 final report *"Where Is the Robot Going? Reading, Steering and Monitoring a Robot
-Policy's Destination From Inside the Model"* (Keahi Xie, Rutgers ECE, December 2026). The model is VLA-0-Smol (0.5B) on
-LIBERO. Everything here runs on a CPU from caches of saved GPU runs: no GPU, no model, no simulator, and no network
-after setup.
+**Steering a Robot's Destination and Predicting Its Next Grasp**
 
-| report | what reproduces it | how |
-|---|---|---|
-| Section 3, the finding (where the destination can be changed, KV layers 20 to 23, readable part 0 of 55, the unknown-word fix), and the data behind Figures 1 to 3 | `python -m scripts.findings_check` | recounts the numbers from 23,808 saved simulator runs, compares each with the report, and writes each figure's data to `experiments/figures/*.csv` |
-| Section 3.1, one token at a time; Table 2 row 6 (late instruction change: 0 of 59, and 49% for the probe that was best on swap runs); Section 4.1, 722 of 800 normal runs | the same command | checked from saved result files in this repository: `evidence/experiment_AB/main/summary/a_offline_cells.csv` (GPU job 5), `evidence/experiment_E/main/summary/summary.md` (GPU job 9) and `evidence/experiment_H/job13/summary/summary.md` (GPU job 13), each sha256-checked, and from the job 13 cache |
-| Section 4, the monitor (gate, receipts, failure injection, repair) | `src.run`, `src.evaluate`, the validator | replays 2,541 decisions on the saved runs of GPU job 13 |
-| Table 3, rows marked † (the lookup) | `python -m scripts.lookup_check` | post hoc, from the same cache |
-| Table 2, rows 2, 4 and 5 | not recomputed | saved results of CPU SLURM jobs, in `evidence/experiment_H/checks_after_job13/{probe_v2,word_flag}/` |
+Keahi Xie · Rutgers ECE 432/532 · Fall 2026
 
-The robot runs themselves were made once on a GPU (Rutgers Amarel, one L40S) and are not repeated here; see
-"Where the saved runs come from" below.
+A robot is holding a bowl. Change one word in its instruction from “plate” to “stove” and the same arm must carry the same bowl somewhere else. Where inside the model does that word begin to change the motion?
 
-## Reproduce (CPU only, a few seconds)
+We tested this in VLA-0-Smol (0.5B) on LIBERO. By copying selected activations between two passes on the same images, we mapped where an edit could redirect the bowl. **That map guided a repair that increased successful placements from 1 of 9 to 9 of 9.**
 
-```bash
-python3.10 -m venv .venv && source .venv/bin/activate          # Python 3.10 or 3.11
-pip install --require-hashes -r requirements.lock              # the only step that uses the network
+[Watch the 84-second demo](media/VLA_robot_demo_2026-12-14.mp4) · [Reproduce the results](#cpu-reproduction) · [Inspect the steering results](experiments/findings.md) · [Review the monitor evaluation](experiments/summary.md)
+
+## Where an edit changes the destination
+
+We started with the bowl already lifted to isolate placement from grasping. Across 55 starting states, the most effective edit depended on both the layer and the token position.
+
+| Layers | What happened |
+|---|---|
+| 0–13 | Swapping the destination noun redirected the bowl in 35–48 of 55 runs, depending on the layer. |
+| 14 | Swapping the noun and the following tokens together worked in 43 runs. Swapping either group alone worked in only 4 or 3. |
+| 15–19 | The effect shifted to the tokens after the noun. Layer 16 gave the most switches in this group. |
+| 20–23 | Swapping the attention cache across this block redirected 25 of 55 runs. No individual cache layer did so alone. |
+
+### Does the word signal steer the arm?
+
+We split the layer 16 edit into a component along the model's output directions for “plate” and “stove” and a component perpendicular to them.
+
+| Edit after the noun at layer 16 | Bowl reached the alternate target |
+|---|---:|
+| Full activation swap | 38/55 |
+| Component in the two-word plane | 0/55 |
+| Perpendicular component | 36/55 |
+| Random edit of the same size | 0/55 |
+
+Most of the steering effect survived when we removed the component aligned with those two words.
+
+### Applying the map to an unfamiliar word
+
+The instruction called the plate a “disc,” a word absent from the training instructions. A person supplied “plate” as the intended word. We ran the corrected instruction on the same images and copied the 43 positions after the noun at layer 16 into the original run.
+
+| Intervention | Successful placements on nine held-back layouts |
+|---|---:|
+| No edit | 1/9 |
+| Random edit | 2/9 |
+| Layer 16 activation swap | 9/9 |
+| Attention cache swap at layers 16–23 | 9/9 |
+
+The location identified with two familiar destinations also worked on this new error. We could have used the corrected plan directly, so the experiment does not establish an advantage over rewording the instruction.
+
+## From steering to monitoring
+
+Could a probe warn us before a wrong action? We first changed the instruction late in a run. In all 59 cases where the arm continued toward the old target, the word probe at the steering location followed the new instruction.
+
+For an earlier warning, we switched from predicting where a lifted bowl would land to predicting **which object the robot would grasp next**. We fitted a position probe on layouts 0–9 and selected its layer and token on layouts 10–14. The best locations were in layers 3–8. We evaluated normal runs on layouts 15–19.
+
+### How the gate works
+
+The gate uses the instruction, the named object's simulator position and two predictions of where the gripper will close. One prediction comes from a hidden state and the other from the 56 numbers in the action plan. Both come from the same model pass and may share failure modes.
+
+| Evidence | Decision |
+|---|---|
+| All required checks ran and passed for a supported instruction | Act |
+| Missing or malformed evidence, conflicting predictions, or unsupported sentence with known words | Defer |
+| Both grasp predictions fail | Hand off |
+| Unknown word with a human replacement, saved edited run and passing self-patch check | Repair |
+| Unknown word without all three repair requirements | Hand off |
+
+[Gate implementation](src/monitor/gate.py) · [Fault injection](src/monitor/injections.py) · [Example receipt](experiments/receipt.json)
+
+### Why catching every error was misleading
+
+We classified 171 of 200 instruction changes and 115 of 120 position exchanges as errors. In 280 of these 286 runs, the gripper first closed away from the named object. In the other six, it first closed at the named object but the simulator never recorded task success.
+
+The original gate stopped **all 320 changed runs**, including all 34 correct responses. We then replaced the position probe with a lookup of the named object's usual position while keeping the plan check.
+
+| Monitor | Incorrect changed runs admitted | Successful normal runs stopped | Successful changed runs stopped |
+|---|---:|---:|---:|
+| Always act | 286/286 | 0/178 | 0/34 |
+| Probe only | 0/286 | 13/178 | 33/34 |
+| Plan only | 6/286 | 27/178 | 14/34 |
+| Lookup only (post hoc) | 8/286 | 15/178 | 9/34 |
+| Probe + plan (original) | 0/286 | 33/178 | 34/34 |
+| Lookup + plan (post hoc) | 0/286 | 37/178 | 19/34 |
+
+The lookup alone missed eight errors. Paired with the plan check, it caught all 286 errors and let 15 more correct responses to changes proceed but stopped four more successful normal runs. Overall, false stops fell from 67 to 56 out of 212 successes. We chose the lookup and the centre of the acceptance region after seeing results. Both need testing on fresh layouts.
+
+The policy completed 722 of 800 normal runs across 40 tasks. On the reporting layouts the gate admitted 11 of 22 normal runs that eventually failed. Checking the first grasp cannot guarantee success on the whole task.
+
+### Failure injection
+
+Every requested checker ran on the 583 original cases. We then injected 11 faults separately into each of 178 successful normal runs.
+
+| Fault | Runs stopped |
+|---|---:|
+| Missing or malformed evidence, seven conditions | 178/178 per condition |
+| Probe shifted by 2, 5 or 10 cm | 48, 111 or 154 of 178, respectively |
+| Stale plan from a different task | 79/178 |
+
+The gate admitted 99 stale plans. A well-formed plan can still belong to the wrong scene. All decisions were replayed from one model's simulator runs.
+
+## CPU reproduction
+
+Run from the repository root with Python 3.10 or 3.11. Only dependency installation needs network access. The commands read cached evidence without loading the model or running a simulator.
+
+~~~bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes -r requirements.lock
 
 pytest -q
 python -m src.run --config config/smoke.yaml --device cpu
 python -m src.evaluate --config config/cpu.yaml --device cpu
 python -m utilities.verification.validate --strict experiments/receipt.json
-python -m scripts.lookup_check --config config/cpu.yaml
+~~~
+
+Verify the research findings, the post hoc lookup and the full decision trace.
+
+~~~bash
 python -m scripts.findings_check --config config/cpu.yaml
-```
-
-Also useful:
-
-```bash
+python -m scripts.lookup_check --config config/cpu.yaml
 python -m utilities.verification.validate --strict experiments/receipt_fail_closed.json
-python -m src.replay experiments/trace_cpu.jsonl               # decide all 2,541 episodes again, compare line by line
-```
+python -m src.replay experiments/trace_cpu.jsonl
+~~~
 
-Checked on a fresh clone with Python 3.11: 39 tests pass; the evaluator takes about 2 seconds and about 125 MB; two
-evaluations write byte-identical `receipt.json` and `trace_cpu.jsonl`; `findings_check` passes 46 of 46 checks against
-the report. The exact numbers of the last run are in `experiments/` (`metrics.json`, `summary.md`, `compute.json`,
-`findings.md`).
+Expected results are 39 passing tests, 46 matching findings, two valid receipts and 2,541 identical replay decisions. The reported CPU evaluation took 1.68 seconds and 122.4 MB peak memory on four cores. Runtime and memory vary by machine.
 
-## Where the saved runs come from
+### Report and evidence guide
 
-| cache | built by | from | GPU jobs |
-|---|---|---|---|
-| `data/cache/findings_runs.jsonl.gz` (0.5 MB, 23,808 runs) | `scripts/build_findings_cache.py` | one `record.json` per simulator run: where the bowl landed, the edit, layers, positions | jobs 2 to 8 (Experiments A, B, C; 20 starting states), job 11 (35 new starting states), job 13 Part B (the unknown word) |
-| `data/cache/job13_cache.json.gz` (2.9 MB, 1,250 runs) | `scripts/build_cache.py` | job 13's run records, probe predictions and Part B checks | job 13 (Amarel SLURM 65069176, one L40S, 15 h) |
+| Report | Where to check |
+|---|---|
+| Sections 2–3 and Appendix C | [Steering checks](experiments/findings.md) and [data for Figures 1–3](experiments/figures/) from `scripts.findings_check` |
+| Section 4.1 and Table 2 | [Late instruction changes](evidence/experiment_E/main/summary/summary.md) and [job 13 summary](evidence/experiment_H/job13/summary/summary.md). Rows 2, 4 and 5 use saved [probe](evidence/experiment_H/checks_after_job13/probe_v2/) and [word](evidence/experiment_H/checks_after_job13/word_flag/) results. The CPU commands do not recompute those rows. |
+| Section 4.2 and Table 1 | [Claims, obligations and decisions](src/monitor/gate.py) and [course validator](utilities/verification/) |
+| Sections 4.3–4.5, Table 3 and Figure 6 | [Evaluation summary](experiments/summary.md), [metrics](experiments/metrics.json) and [lookup comparison](evidence/experiment_H/checks_after_job13/lookup/) |
+| Appendix B | [Smoke configuration](config/smoke.yaml), [CPU configuration](config/cpu.yaml), [compute record](experiments/compute.json) and [tests](tests/) |
 
-Each cache is checked against the SHA-256 in its manifest (`FINDINGS_MANIFEST.json`, `MANIFEST.json`) before use, and
-each manifest also records a hash of every source file, so anyone with the original evidence folder can rebuild the
-caches and compare. The full evidence (run records, simulator states, saved activations, videos; about 5 GB) is kept by
-the author and is not in this repository.
+The original probe monitor produces the receipts. The main receipt includes representative decisions and the run summary. The [fail-closed receipt](experiments/receipt_fail_closed.json) contains no action approvals. The complete [CPU trace](experiments/trace_cpu.jsonl) records every decision for deterministic replay.
 
-## What the system is
+### Cached evidence and compute
 
-The model types its next 8 moves as 56 numbers (one *planning step*). Before the arm moves, the gate asks one question:
-**will the next grasp be at the object the instruction names?**
-
-Evidence, four sources, all saved by GPU job 13 and packed into `data/cache/job13_cache.json.gz`:
-
-| source | modality | what it is |
+| Cache | Contents | Build script |
 |---|---|---|
-| instruction | language | the sentence given to the robot |
-| scene | simulator state | where the named object is (stands in for an object detector) |
-| probe | internal activations | a ridge probe's prediction of the grasp point, read from one layer |
-| plan | action tokens | the 56 numbers the model typed |
+| `data/cache/findings_runs.jsonl.gz` | 23,808 simulator records from jobs 2–8, 11 and 13 Part B | [Build steering cache](scripts/build_findings_cache.py) |
+| `data/cache/job13_cache.json.gz` | 1,250 runs, probe predictions and repair checks | [Build monitor cache](scripts/build_cache.py) |
 
-Claims, checkers and the gate (`src/monitor/gate.py`):
+The [cache manifests](data/cache/) store SHA-256 hashes for the caches and source files. Rebuilding the caches requires the original evidence folder (about 5 GB), which is kept separately. The provided caches are sufficient for the CPU checks above.
 
-| claim | type, risk | required checkers |
-|---|---|---|
-| every word of the instruction is known | protocol, medium | word list of the 40 training instructions (deterministic) |
-| the next grasp is at the named object | geometric, high | input contract (protocol), word list, **probe flag** (statistical), **typed-plan flag** (statistical) |
-| patching in the replacement word takes the bowl to the plate | interventional, critical | a person supplied the word (human review), a saved patched run exists (deterministic), self-patch identity invariant (deterministic) |
+Rutgers Amarel job 13 (SLURM 65069176) used one NVIDIA L40S for 15 hours. This excludes earlier jobs. The demo uses recorded simulator footage and is optional for reproduction.
 
-The two destination checkers read different evidence: the probe reads activations before the plan is typed, the
-typed-plan checker reads only the output numbers. Policy, fail closed:
+## Contributions
 
-| situation | outcome |
-|---|---|
-| evidence missing or malformed | defer |
-| unknown word, all three repair obligations met | repair |
-| unknown word, otherwise | hand_off |
-| known words but not a training sentence | defer |
-| both destination checkers pass | act |
-| both fail | hand_off |
-| they disagree | defer |
-
-## What a run writes
-
-| file | what it is |
-|---|---|
-| `experiments/receipt.json` | receipt in the course format: 12 showcase episodes in full (observations, claims, obligations, checker results, warrants, gates) and the summary of the run |
-| `experiments/receipt_fail_closed.json` | the episodes in which a required checker could not run (missing or malformed evidence); it holds no "act". The course validator reads one receipt as one gated session, so these are a session of their own |
-| `experiments/trace_smoke.jsonl`, `trace_cpu.jsonl` | one line per decision; `src/replay.py` checks them |
-| `experiments/metrics.json`, `summary.md` | the evaluation: task performance apart from policy behavior, false admissions, unnecessary deferrals, checker coverage, failure detection, repair success, the split-half check of the flag rule |
-| `experiments/compute.json` | wall time, peak memory, threads, device of each run |
-
-## Results in short (from `experiments/summary.md`)
-
-- No wrong-destination run is admitted (0 of 286). 33 of 178 normal runs that did their task are not admitted.
-- The probe flag alone does as well on the wrong runs (0 of 286) with fewer unnecessary deferrals (13 of 178). On these
-  runs the second checker adds cost, not detections.
-- Missing or malformed evidence always defers (7 kinds, 178 of 178 each). A stale but well-formed plan is mostly **not**
-  caught (99 of 178 admitted).
-- Unknown word: repaired in 9 of 9 saved runs on new layouts once a person supplies the word "plate"; the gate finds the
-  unknown word with a word list, not from the model's internals.
-
-## Claims these results do not support
-
-- That the probe knows more than the task's usual place. On normal runs the usual place misses by 1.5 to 2.0 cm and the
-  probe by 2.7 to 5.7 cm.
-- That the flag rule is validated. The corrected instructed point was chosen **after** job 13's results were seen.
-  `metrics.json` also gives the rule chosen on half the runs and scored on the other half.
-- That an unknown word can be detected from the model's internal state (0 of 53 flagged; distance AUC 0.54).
-- That the repair is a practical fix. A person supplies the right word, and retyping the instruction would do the same.
-- That the two destination checkers are statistically independent. They read different evidence of the same forward pass.
-- That the gate predicts task failure: 11 of the 22 normal runs that failed their own task are admitted.
-- Anything about another model, another benchmark or a real robot. Everything is replayed from the saved runs of one model.
-
-## Where things are
-
-| path | what it holds |
-|---|---|
-| `src/monitor/core.py` | loading the cache, the usual offsets, the typed-plan ridge, the circles |
-| `src/monitor/gate.py` | claims, obligations, checkers, the gate and the policy |
-| `src/monitor/injections.py` | the 9 kinds of injected fault |
-| `src/monitor/receipt.py`, `pipeline.py` | receipts, trace, compute record |
-| `src/run.py`, `src/evaluate.py`, `src/replay.py` | the commands |
-| `utilities/verification/` | the course's receipt schema and validator, copied unchanged from the A1 starter kit |
-| `config/smoke.yaml`, `config/cpu.yaml` | the smoke run and the CPU evaluation |
-| `tests/` | 39 tests: the Section 3 recount, cache, checkers, gate invariant, policy, receipts, replay, the saved numbers computed again |
-| `data/cache/` | the two caches and their manifests (SHA-256 of each cache and of every source file) |
-| `scripts/build_cache.py` | how the cache was made from `evidence/experiment_H/job13/` (needs the evidence folder, not needed to grade) |
-| `scripts/findings_check.py`, `scripts/build_findings_cache.py` | Section 3 recount, and how its cache was made |
-| `scripts/lookup_check.py` | the post hoc lookup gate of Table 3 |
-| `requirements.lock`, `environment/` | the lockfile and the records of the GPU environment |
-
-The cache was built from the saved files of Amarel SLURM job 65069176 (one L40S, 15 h, 1,250 simulator runs). The GPU
-was used only to make those runs; nothing graded needs it. Of the `evidence/` folder only small saved result files are in this repository:
-`evidence/experiment_H/checks_after_job13/{lookup,probe_v2,word_flag}/`, `evidence/experiment_H/job13/summary/summary.md`,
-`evidence/experiment_E/main/summary/summary.md` and `evidence/experiment_AB/main/summary/a_offline_cells.csv`.
-
-## Demo video (to watch, not part of the reproduction)
-
-`media/VLA_robot_demo_2026-12-14.mp4` (84 s, silent, captions) shows saved simulator runs from GPU job 13: a normal run,
-a run that goes to the wrong object, and the unknown-word case of Section 3.4 ("put the bowl on the disc") with no edit
-and with the activation and KV edits that take the bowl to the plate. It is footage of the GPU runs, cut together with
-`media/make_robot_demo.py` (Pillow and ffmpeg); the source clips are part of the author's evidence folder and are not in
-this repository. Nothing in the reproduction needs the video.
-
-## How the code was written
-
-The code was written with Claude Code (Anthropic) under my design and review; see `CONTRIBUTIONS.md`.
+See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for the author's role, AI assistance and third-party resources.
