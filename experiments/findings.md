@@ -1,6 +1,6 @@
-# Section 3 of the report, recounted from the saved runs
+# Section 3 of the report (and Table 2 row 6, Section 4.1 run counts), recounted from the saved runs
 
-Source: `data/cache/findings_runs.jsonl.gz` (23808 runs, sha256 checked). 41 of 41 numbers match the report.
+Source: `data/cache/findings_runs.jsonl.gz` (23808 runs, sha256 checked). 46 of 46 numbers match the report.
 
 | section | claim | report | recounted | match |
 |---|---|---|---|---|
@@ -45,6 +45,11 @@ Source: `data/cache/findings_runs.jsonl.gz` (23808 runs, sha256 checked). 41 of 
 | 3.4 | KV swap, layers 16 to 23 (layouts 31 to 39) | 9 of 9 | 9 of 9 | yes |
 | 3.4 | random edit (layouts 31 to 39) | 2 of 9 | 2 of 9 | yes |
 | 4 | repair, activation swap (layouts 22 to 30) | 8 of 9 | 8 of 9 | yes |
+| 3.1 | one token after the noun at a time: best token (offline, 6 states, 1 planning step) | a quarter of the way (the comma before "Actions") | position 179, 0.25 of the way (layer 15, 6 states) | yes |
+| 3.1 | every other single token | under 5% | at most 4.2% | yes |
+| Table 2 | late change: probe at the steering place right about the robot (runs on the other target) | 0 of 59 | 0.0% of 59 | yes |
+| Table 2 | late change: the probe that was best on swap runs (all action tokens, layer 23; job 13 Part A) | 49% of 59 | 49.2% of 59 | yes |
+| 4.1 | normal runs of all 40 LIBERO tasks that complete their task | 722 of 800 | 722 of 800 | yes |
 
 One-layer activation swap, runs (of 55) on the swapped-in target, layers 0 to 31:
 

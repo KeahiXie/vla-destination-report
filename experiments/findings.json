@@ -288,6 +288,41 @@
    "report": "8 of 9",
    "computed": "8 of 9",
    "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "one token after the noun at a time: best token (offline, 6 states, 1 planning step)",
+   "report": "a quarter of the way (the comma before \"Actions\")",
+   "computed": "position 179, 0.25 of the way (layer 15, 6 states)",
+   "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "every other single token",
+   "report": "under 5%",
+   "computed": "at most 4.2%",
+   "matches": true
+  },
+  {
+   "section": "Table 2",
+   "claim": "late change: probe at the steering place right about the robot (runs on the other target)",
+   "report": "0 of 59",
+   "computed": "0.0% of 59",
+   "matches": true
+  },
+  {
+   "section": "Table 2",
+   "claim": "late change: the probe that was best on swap runs (all action tokens, layer 23; job 13 Part A)",
+   "report": "49% of 59",
+   "computed": "49.2% of 59",
+   "matches": true
+  },
+  {
+   "section": "4.1",
+   "claim": "normal runs of all 40 LIBERO tasks that complete their task",
+   "report": "722 of 800",
+   "computed": "722 of 800",
+   "matches": true
   }
  ],
  "one_layer_activation_swap": {

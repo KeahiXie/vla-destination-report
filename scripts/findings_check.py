@@ -10,10 +10,19 @@ A run "works" when the bowl lands on the target of the swapped-in (donor) instru
 "on" check decides (field landed_on_swapped_in_target of the run record). The 55 starting states are the 20 of
 jobs 2 to 8 (s10 to s19 of each instruction) and the 35 of job 11 (s22 to s39).
 
+Also checked, from saved result files kept in this repository (sha256 checked; their raw runs are not here):
+  evidence/experiment_E/main/summary/summary.md        Experiment E (GPU job 9): the late instruction change, Table 2 row 6
+  evidence/experiment_H/job13/summary/summary.md       Experiment H Part A (GPU job 13): Experiment D's best probe on E's runs
+  evidence/experiment_AB/main/summary/a_offline_cells.csv  Experiment A offline single-position swaps (GPU job 5), Section 3.1
+and from data/cache/job13_cache.json.gz: the normal runs of all 40 LIBERO tasks (Section 4.1).
+It also writes the data behind Figures 1 to 3 as CSV files in experiments/figures/.
+
 Usage: python -m scripts.findings_check [--config config/cpu.yaml]
 """
 import argparse
+import csv
 import gzip
+import re
 import hashlib
 import json
 import sys
@@ -24,6 +33,27 @@ CACHE = ROOT / "data/cache/findings_runs.jsonl.gz"
 MANIFEST = ROOT / "data/cache/FINDINGS_MANIFEST.json"
 OUT = ROOT / "experiments"
 AFTER = "after_noun"
+SAVED = {
+    "evidence/experiment_E/main/summary/summary.md": "b7e0f72ab0c1ffdf0b2296274e88662f2cf7837947f452a245ee40fcfd531b23",
+    "evidence/experiment_H/job13/summary/summary.md": "d53ef2c6db5cb0aae736a10f2b5f2ec5b197b6ba03d2199268238817d95efb22",
+    "evidence/experiment_AB/main/summary/a_offline_cells.csv": "5f463c687e0a7792d6075e44c9d31cadb543b35548809aa6afca21c41789d9dc",
+}
+
+
+def saved_text(rel):
+    raw = (ROOT / rel).read_bytes()
+    got = hashlib.sha256(raw).hexdigest()
+    if got != SAVED[rel]:
+        sys.exit(f"stop: {rel} sha256 {got} does not match {SAVED[rel]}")
+    return raw.decode()
+
+
+def write_csv(path, header, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerows(rows)
 
 
 def load():
@@ -152,9 +182,66 @@ def main():
     exact("3.4", "random edit (layouts 31 to 39)", 2, 9, b("random", 31, 39))
     exact("4", "repair, activation swap (layouts 22 to 30)", 8, 9, b("act_swap", 22, 30))
 
+    # Section 3.1: one token at a time (Experiment A offline, GPU job 5, six starting states, one planning step).
+    # mean = where the 56 typed numbers lie between the own plan (0) and the other instruction's plan (1).
+    best = {}
+    for r in csv.DictReader(saved_text("evidence/experiment_AB/main/summary/a_offline_cells.csv").splitlines()):
+        if r["mean"] == "" or int(r["position"]) == 144:
+            continue
+        p, m = int(r["position"]), float(r["mean"])
+        if p not in best or m > best[p][0]:
+            best[p] = (m, int(r["layer"]), int(r["measurements"]))
+    top = max(best, key=lambda p: best[p][0])
+    rest = max(v[0] for p, v in best.items() if p != top)
+    add("3.1", "one token after the noun at a time: best token (offline, 6 states, 1 planning step)",
+        "a quarter of the way (the comma before \"Actions\")", f"position {top}, {best[top][0]:.2f} of the way (layer {best[top][1]}, {best[top][2]} states)",
+        0.2 <= best[top][0] <= 0.3 and best[top][2] == 6)
+    add("3.1", "every other single token", "under 5%", f"at most {rest:.1%}", rest < 0.05)
+
+    # Table 2 row 6: Experiment E (GPU job 9), the instruction changed late in a run
+    e = saved_text("evidence/experiment_E/main/summary/summary.md")
+    def share(name):
+        m = re.search(r"^\| " + re.escape(name) + r" \| ([0-9.]+)% of (\d+) \| ([0-9.]+)% of (\d+) \|", e, re.M)
+        return float(m.group(1)), int(m.group(2)), float(m.group(3)), int(m.group(4))
+    a = share("probe at the tokens after the noun (19 to 22)")
+    add("Table 2", "late change: probe at the steering place right about the robot (runs on the other target)", "0 of 59",
+        f"{a[0]:.1f}% of {a[1]}", a[0] == 0.0 and a[1] == 59)
+    h = saved_text("evidence/experiment_H/job13/summary/summary.md")
+    m = re.search(r"^\| \*\*all action tokens averaged, layer 23\*\* \| \*\*([0-9.]+)% of (\d+)\*\*", h, re.M)
+    add("Table 2", "late change: the probe that was best on swap runs (all action tokens, layer 23; job 13 Part A)", "49% of 59",
+        f"{float(m.group(1)):.1f}% of {m.group(2)}", round(float(m.group(1))) == 49 and m.group(2) == "59")
+
+    # Section 4.1: normal runs of the 40 LIBERO tasks (job 13 Part C)
+    job13 = json.loads(gzip.decompress((ROOT / "data/cache/job13_cache.json.gz").read_bytes()))["runs"]
+    job13 = job13 if isinstance(job13, list) else list(job13.values())
+    c = [r for r in job13 if r["part"] == "C" and r["kind"] == "normal"]
+    exact("4.1", "normal runs of all 40 LIBERO tasks that complete their task", 722, 800,
+          (sum(bool(r["check_passed"]) for r in c), len(c)))
+
+    # Data behind Figures 1 to 3
+    fig = OUT / "figures"
+    write_csv(fig / "fig1_activation_swap_one_layer.csv", ["tokens", "layer", "on_swapped_in_target", "runs"],
+              [[g, L, *one_layer("act_swap", g, L)] for g in ("noun", AFTER, "last") for L in range(32)])
+    write_csv(fig / "fig2a_kv_layer_ranges.csv", ["range", "L", "on_swapped_in_target", "runs"],
+              [["L_to_31", L, *kv(range(L, 32))] for L in range(32)] + [["0_to_L", L, *kv(range(0, L + 1))] for L in range(32)])
+    blocks = {}
+    for r in ab:
+        if r["kind"] == "kv_swap" and r["group"] == AFTER and r["layers"] and len(r["layers"]) > 1:
+            Ls = r["layers"]
+            if Ls == list(range(Ls[0], 32)) or Ls[0] == 0:
+                continue
+            k = "-".join(map(str, Ls))
+            blocks.setdefault(k, [0, 0])
+            blocks[k][0] += bool(r["landed_on_swapped_in_target"])
+            blocks[k][1] += 1
+    write_csv(fig / "fig2b_kv_blocks.csv", ["layers", "on_swapped_in_target", "runs"], [[k, *v] for k, v in sorted(blocks.items())])
+    write_csv(fig / "fig3_parts.csv", ["tokens", "layer", "part", "on_swapped_in_target", "runs"],
+              [[g, L, "whole", *one_layer("act_swap", g, L)] for g, L in places]
+              + [[g, L, w, *part(g, L, w)] for g, L in places for w in ("hidden", "readable", "readable_scaled")])
+
     OUT.mkdir(exist_ok=True)
     ok = all(r["matches"] for r in rows)
-    lines = ["# Section 3 of the report, recounted from the saved runs", "",
+    lines = ["# Section 3 of the report (and Table 2 row 6, Section 4.1 run counts), recounted from the saved runs", "",
              f"Source: `{CACHE.relative_to(ROOT)}` ({len(runs)} runs, sha256 checked). "
              f"{sum(r['matches'] for r in rows)} of {len(rows)} numbers match the report.", "",
              "| section | claim | report | recounted | match |", "|---|---|---|---|---|"]
@@ -165,7 +252,7 @@ def main():
     (OUT / "findings.json").write_text(json.dumps({"runs": len(runs), "all_match": ok, "checks": rows,
                                                    "one_layer_activation_swap": {"noun": noun, "after_noun": after, "last": last}}, indent=1) + "\n")
     print("\n".join(lines))
-    print(f"wrote experiments/findings.md, experiments/findings.json. All match: {ok}")
+    print(f"wrote experiments/findings.md, experiments/findings.json and the figure data in experiments/figures/. All match: {ok}")
     sys.exit(0 if ok else 1)
 
 

@@ -7,7 +7,8 @@ after setup.
 
 | report | what reproduces it | how |
 |---|---|---|
-| Section 3, the finding (where the destination can be changed, KV layers 20 to 23, readable part 0 of 55, the unknown-word fix) | `python -m scripts.findings_check` | recounts all 41 numbers from 23,808 saved simulator runs and compares each with the report |
+| Section 3, the finding (where the destination can be changed, KV layers 20 to 23, readable part 0 of 55, the unknown-word fix), and the data behind Figures 1 to 3 | `python -m scripts.findings_check` | recounts the numbers from 23,808 saved simulator runs, compares each with the report, and writes each figure's data to `experiments/figures/*.csv` |
+| Section 3.1, one token at a time; Table 2 row 6 (late instruction change: 0 of 59, and 49% for the probe that was best on swap runs); Section 4.1, 722 of 800 normal runs | the same command | checked from saved result files in this repository: `evidence/experiment_AB/main/summary/a_offline_cells.csv` (GPU job 5), `evidence/experiment_E/main/summary/summary.md` (GPU job 9) and `evidence/experiment_H/job13/summary/summary.md` (GPU job 13), each sha256-checked, and from the job 13 cache |
 | Section 4, the monitor (gate, receipts, failure injection, repair) | `src.run`, `src.evaluate`, the validator | replays 2,541 decisions on the saved runs of GPU job 13 |
 | Table 3, rows marked † (the lookup) | `python -m scripts.lookup_check` | post hoc, from the same cache |
 | Table 2, rows 2, 4 and 5 | not recomputed | saved results of CPU SLURM jobs, in `evidence/experiment_H/checks_after_job13/{probe_v2,word_flag}/` |
@@ -37,8 +38,8 @@ python -m src.replay experiments/trace_cpu.jsonl               # decide all 2,54
 ```
 
 Checked on a fresh clone with Python 3.11: 39 tests pass; the evaluator takes about 2 seconds and about 125 MB; two
-evaluations write byte-identical `receipt.json` and `trace_cpu.jsonl`; `findings_check` reports 41 of 41 numbers equal
-to the report. The exact numbers of the last run are in `experiments/` (`metrics.json`, `summary.md`, `compute.json`,
+evaluations write byte-identical `receipt.json` and `trace_cpu.jsonl`; `findings_check` passes 46 of 46 checks against
+the report. The exact numbers of the last run are in `experiments/` (`metrics.json`, `summary.md`, `compute.json`,
 `findings.md`).
 
 ## Where the saved runs come from
@@ -139,8 +140,17 @@ typed-plan checker reads only the output numbers. Policy, fail closed:
 | `requirements.lock`, `environment/` | the lockfile and the records of the GPU environment |
 
 The cache was built from the saved files of Amarel SLURM job 65069176 (one L40S, 15 h, 1,250 simulator runs). The GPU
-was used only to make those runs; nothing graded needs it. Of the `evidence/` folder only the three small result folders
-under `evidence/experiment_H/checks_after_job13/` are in this repository.
+was used only to make those runs; nothing graded needs it. Of the `evidence/` folder only small saved result files are in this repository:
+`evidence/experiment_H/checks_after_job13/{lookup,probe_v2,word_flag}/`, `evidence/experiment_H/job13/summary/summary.md`,
+`evidence/experiment_E/main/summary/summary.md` and `evidence/experiment_AB/main/summary/a_offline_cells.csv`.
+
+## Demo video (to watch, not part of the reproduction)
+
+`media/VLA_robot_demo_2026-12-14.mp4` (84 s, silent, captions) shows saved simulator runs from GPU job 13: a normal run,
+a run that goes to the wrong object, and the unknown-word case of Section 3.4 ("put the bowl on the disc") with no edit
+and with the activation and KV edits that take the bowl to the plate. It is footage of the GPU runs, cut together with
+`media/make_robot_demo.py` (Pillow and ffmpeg); the source clips are part of the author's evidence folder and are not in
+this repository. Nothing in the reproduction needs the video.
 
 ## How the code was written
 
