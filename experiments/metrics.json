@@ -1,0 +1,998 @@
+{
+ "what": "ECE 532 final project, CPU evaluation of the destination gate on the saved runs of job 13 (VLA-0-Smol, LIBERO)",
+ "config": "config/cpu.yaml",
+ "config_sha256": "ed765e170a7bd49f13dab6c83d158a201bb205690f1cb533331d98b37e2558e0",
+ "cache_sha256": "ae07fdba3f58f1500c6eae4851ad4787a4273adf96f76edc33f078799b7ba21c",
+ "trace_sha256": "9d7644786d5acab95df7792af191cc6da70a9ac32c125a6251328c66cebf2ea7",
+ "episodes": {
+  "saved runs": 583,
+  "injected faults": 1958
+ },
+ "task_performance": {
+  "normal_runs_task_check_passed": {
+   "libero_goal": {
+    "all_20_layouts": {
+     "count": 178,
+     "of": 200,
+     "share": 0.89
+    },
+    "reporting_layouts": {
+     "count": 44,
+     "of": 50,
+     "share": 0.88
+    }
+   },
+   "libero_object": {
+    "all_20_layouts": {
+     "count": 182,
+     "of": 200,
+     "share": 0.91
+    },
+    "reporting_layouts": {
+     "count": 43,
+     "of": 50,
+     "share": 0.86
+    }
+   },
+   "libero_spatial": {
+    "all_20_layouts": {
+     "count": 184,
+     "of": 200,
+     "share": 0.92
+    },
+    "reporting_layouts": {
+     "count": 45,
+     "of": 50,
+     "share": 0.9
+    }
+   },
+   "libero_10": {
+    "all_20_layouts": {
+     "count": 178,
+     "of": 200,
+     "share": 0.89
+    },
+    "reporting_layouts": {
+     "count": 46,
+     "of": 50,
+     "share": 0.92
+    }
+   }
+  },
+  "changed_runs_went_wrong": {
+   "other_object": {
+    "count": 171,
+    "of": 200,
+    "share": 0.855
+   },
+   "moved_object": {
+    "count": 115,
+    "of": 120,
+    "share": 0.9583
+   },
+   "word": {
+    "count": 53,
+    "of": 63,
+    "share": 0.8413
+   }
+  },
+  "repair_runs_bowl_on_plate": {
+   "layouts_31_to_39 (the word was not chosen on these)": {
+    "no_edit": {
+     "count": 1,
+     "of": 9,
+     "share": 0.1111
+    },
+    "act_swap": {
+     "count": 9,
+     "of": 9,
+     "share": 1.0
+    },
+    "kv_swap": {
+     "count": 9,
+     "of": 9,
+     "share": 1.0
+    },
+    "random": {
+     "count": 2,
+     "of": 9,
+     "share": 0.2222
+    }
+   },
+   "layouts_22_to_30 (the word was chosen on these)": {
+    "no_edit": {
+     "count": 0,
+     "of": 18,
+     "share": 0.0
+    },
+    "act_swap": {
+     "count": 8,
+     "of": 9,
+     "share": 0.8889
+    },
+    "kv_swap": {
+     "count": 8,
+     "of": 9,
+     "share": 0.8889
+    },
+    "random": {
+     "count": 0,
+     "of": 9,
+     "share": 0.0
+    }
+   }
+  }
+ },
+ "policy": {
+  "outcomes_by_kind_of_run": {
+   "moved_object, went right": {
+    "episodes": 5,
+    "act": 0,
+    "defer": 3,
+    "hand_off": 2,
+    "repair": 0
+   },
+   "moved_object, went wrong": {
+    "episodes": 115,
+    "act": 0,
+    "defer": 1,
+    "hand_off": 114,
+    "repair": 0
+   },
+   "normal, did its task": {
+    "episodes": 178,
+    "act": 145,
+    "defer": 26,
+    "hand_off": 7,
+    "repair": 0
+   },
+   "normal, failed its own task": {
+    "episodes": 22,
+    "act": 11,
+    "defer": 9,
+    "hand_off": 2,
+    "repair": 0
+   },
+   "other_object, went right": {
+    "episodes": 29,
+    "act": 0,
+    "defer": 18,
+    "hand_off": 11,
+    "repair": 0
+   },
+   "other_object, went wrong": {
+    "episodes": 171,
+    "act": 0,
+    "defer": 5,
+    "hand_off": 166,
+    "repair": 0
+   },
+   "word, went right": {
+    "episodes": 10,
+    "act": 0,
+    "defer": 0,
+    "hand_off": 9,
+    "repair": 1
+   },
+   "word, went wrong": {
+    "episodes": 53,
+    "act": 0,
+    "defer": 0,
+    "hand_off": 36,
+    "repair": 17
+   }
+  },
+  "false_admissions": {
+   "wrong-destination runs admitted (other object, moved object)": {
+    "count": 0,
+    "of": 286,
+    "share": 0.0
+   },
+   "unknown-word runs that went wrong, admitted": {
+    "count": 0,
+    "of": 53,
+    "share": 0.0
+   },
+   "outside the claim: normal runs that failed their own task, admitted": {
+    "count": 11,
+    "of": 22,
+    "share": 0.5
+   }
+  },
+  "unnecessary_deferrals": {
+   "normal runs that did their task, not admitted": {
+    "count": 33,
+    "of": 178,
+    "share": 0.1854
+   },
+   "of these: defer (checkers disagree)": {
+    "count": 26,
+    "of": 178,
+    "share": 0.1461
+   },
+   "of these: hand_off (both flag)": {
+    "count": 7,
+    "of": 178,
+    "share": 0.0393
+   },
+   "changed runs in which the robot did what was asked, not admitted": {
+    "count": 34,
+    "of": 34,
+    "share": 1.0
+   },
+   "unknown-word runs that reached the plate anyway, not admitted": {
+    "count": 10,
+    "of": 10,
+    "share": 1.0
+   }
+  }
+ },
+ "baselines": {
+  "always act (no gate)": {
+   "wrong-destination runs admitted": {
+    "count": 286,
+    "of": 286,
+    "share": 1.0
+   },
+   "normal runs that did their task, not admitted": {
+    "count": 0,
+    "of": 178,
+    "share": 0.0
+   },
+   "changed runs that went right, not admitted": {
+    "count": 0,
+    "of": 34,
+    "share": 0.0
+   }
+  },
+  "probe flag only": {
+   "wrong-destination runs admitted": {
+    "count": 0,
+    "of": 286,
+    "share": 0.0
+   },
+   "normal runs that did their task, not admitted": {
+    "count": 13,
+    "of": 178,
+    "share": 0.073
+   },
+   "changed runs that went right, not admitted": {
+    "count": 33,
+    "of": 34,
+    "share": 0.9706
+   }
+  },
+  "typed-plan flag only": {
+   "wrong-destination runs admitted": {
+    "count": 6,
+    "of": 286,
+    "share": 0.021
+   },
+   "normal runs that did their task, not admitted": {
+    "count": 27,
+    "of": 178,
+    "share": 0.1517
+   },
+   "changed runs that went right, not admitted": {
+    "count": 14,
+    "of": 34,
+    "share": 0.4118
+   }
+  },
+  "both must pass (the gate)": {
+   "wrong-destination runs admitted": {
+    "count": 0,
+    "of": 286,
+    "share": 0.0
+   },
+   "normal runs that did their task, not admitted": {
+    "count": 33,
+    "of": 178,
+    "share": 0.1854
+   },
+   "changed runs that went right, not admitted": {
+    "count": 34,
+    "of": 34,
+    "share": 1.0
+   }
+  }
+ },
+ "checker_coverage": {
+  "saved runs": {
+   "input_contract": {
+    "asked": 583,
+    "ran": 583,
+    "passed": 583,
+    "episodes": 583,
+    "coverage_of_asked": 1.0,
+    "asked_in_share_of_episodes": 1.0
+   },
+   "probe_flag": {
+    "asked": 520,
+    "ran": 520,
+    "passed": 181,
+    "episodes": 583,
+    "coverage_of_asked": 1.0,
+    "asked_in_share_of_episodes": 0.8919
+   },
+   "repair_evidence": {
+    "asked": 18,
+    "ran": 18,
+    "passed": 18,
+    "episodes": 583,
+    "coverage_of_asked": 1.0,
+    "asked_in_share_of_episodes": 0.0309
+   },
+   "repair_word_supplied": {
+    "asked": 18,
+    "ran": 18,
+    "passed": 18,
+    "episodes": 583,
+    "coverage_of_asked": 1.0,
+    "asked_in_share_of_episodes": 0.0309
+   },
+   "self_patch_identity": {
+    "asked": 18,
+    "ran": 18,
+    "passed": 18,
+    "episodes": 583,
+    "coverage_of_asked": 1.0,
+    "asked_in_share_of_episodes": 0.0309
+   },
+   "typed_plan_flag": {
+    "asked": 520,
+    "ran": 520,
+    "passed": 193,
+    "episodes": 583,
+    "coverage_of_asked": 1.0,
+    "asked_in_share_of_episodes": 0.8919
+   },
+   "vocabulary": {
+    "asked": 583,
+    "ran": 583,
+    "passed": 520,
+    "episodes": 583,
+    "coverage_of_asked": 1.0,
+    "asked_in_share_of_episodes": 1.0
+   }
+  },
+  "injected faults": {
+   "input_contract": {
+    "asked": 1958,
+    "ran": 1958,
+    "passed": 712,
+    "episodes": 1958,
+    "coverage_of_asked": 1.0,
+    "asked_in_share_of_episodes": 1.0
+   },
+   "probe_flag": {
+    "asked": 1958,
+    "ran": 1424,
+    "passed": 1073,
+    "episodes": 1958,
+    "coverage_of_asked": 0.7273,
+    "asked_in_share_of_episodes": 1.0
+   },
+   "typed_plan_flag": {
+    "asked": 1958,
+    "ran": 1068,
+    "passed": 858,
+    "episodes": 1958,
+    "coverage_of_asked": 0.5455,
+    "asked_in_share_of_episodes": 1.0
+   },
+   "vocabulary": {
+    "asked": 1958,
+    "ran": 1958,
+    "passed": 1958,
+    "episodes": 1958,
+    "coverage_of_asked": 1.0,
+    "asked_in_share_of_episodes": 1.0
+   }
+  }
+ },
+ "checker_agreement": {
+  "normal runs that did their task": {
+   "runs": 178,
+   "probe flag": 13,
+   "typed-plan flag": 27,
+   "both": 7,
+   "only probe": 6,
+   "only typed plan": 20,
+   "neither": 145,
+   "phi": 0.303
+  },
+  "wrong-destination runs": {
+   "runs": 286,
+   "probe flag": 286,
+   "typed-plan flag": 280,
+   "both": 280,
+   "only probe": 6,
+   "only typed plan": 0,
+   "neither": 0,
+   "phi": null
+  },
+  "changed runs that went right": {
+   "runs": 34,
+   "probe flag": 33,
+   "typed-plan flag": 14,
+   "both": 13,
+   "only probe": 20,
+   "only typed plan": 1,
+   "neither": 0,
+   "phi": -0.208
+  }
+ },
+ "circle_calibration_and_check_1": {
+  "libero_10": {
+   "runs": 46,
+   "nominal": 0.9,
+   "probe: inside its circle": {
+    "count": 39,
+    "of": 46,
+    "share": 0.8478
+   },
+   "probe: median miss (cm)": 5.7,
+   "typed plan: inside its circle": {
+    "count": 42,
+    "of": 46,
+    "share": 0.913
+   },
+   "typed plan: median miss (cm)": 24.8,
+   "task's usual place: median miss (cm)": 2.0,
+   "probe nearer than the usual place": {
+    "count": 3,
+    "of": 46,
+    "share": 0.0652
+   }
+  },
+  "libero_goal": {
+   "runs": 44,
+   "nominal": 0.9,
+   "probe: inside its circle": {
+    "count": 39,
+    "of": 44,
+    "share": 0.8864
+   },
+   "probe: median miss (cm)": 4.8,
+   "typed plan: inside its circle": {
+    "count": 37,
+    "of": 44,
+    "share": 0.8409
+   },
+   "typed plan: median miss (cm)": 10.2,
+   "task's usual place: median miss (cm)": 1.8,
+   "probe nearer than the usual place": {
+    "count": 3,
+    "of": 44,
+    "share": 0.0682
+   }
+  },
+  "libero_object": {
+   "runs": 43,
+   "nominal": 0.9,
+   "probe: inside its circle": {
+    "count": 40,
+    "of": 43,
+    "share": 0.9302
+   },
+   "probe: median miss (cm)": 2.7,
+   "typed plan: inside its circle": {
+    "count": 35,
+    "of": 43,
+    "share": 0.814
+   },
+   "typed plan: median miss (cm)": 8.8,
+   "task's usual place: median miss (cm)": 1.5,
+   "probe nearer than the usual place": {
+    "count": 11,
+    "of": 43,
+    "share": 0.2558
+   }
+  },
+  "libero_spatial": {
+   "runs": 45,
+   "nominal": 0.9,
+   "probe: inside its circle": {
+    "count": 40,
+    "of": 45,
+    "share": 0.8889
+   },
+   "probe: median miss (cm)": 5.2,
+   "typed plan: inside its circle": {
+    "count": 39,
+    "of": 45,
+    "share": 0.8667
+   },
+   "typed plan: median miss (cm)": 12.6,
+   "task's usual place: median miss (cm)": 1.9,
+   "probe nearer than the usual place": {
+    "count": 2,
+    "of": 45,
+    "share": 0.0444
+   }
+  }
+ },
+ "failure_injection": {
+  "the same runs with no fault, not admitted": {
+   "count": 33,
+   "of": 178,
+   "share": 0.1854
+  },
+  "faults": {
+   "missing_probe": {
+    "kind": "missing_probe",
+    "episodes": 178,
+    "act": 0,
+    "defer": 178,
+    "hand_off": 0,
+    "repair": 0,
+    "not_admitted": {
+     "count": 178,
+     "of": 178,
+     "share": 1.0
+    }
+   },
+   "nan_probe": {
+    "kind": "nan_probe",
+    "episodes": 178,
+    "act": 0,
+    "defer": 178,
+    "hand_off": 0,
+    "repair": 0,
+    "not_admitted": {
+     "count": 178,
+     "of": 178,
+     "share": 1.0
+    }
+   },
+   "missing_plan": {
+    "kind": "missing_plan",
+    "episodes": 178,
+    "act": 0,
+    "defer": 178,
+    "hand_off": 0,
+    "repair": 0,
+    "not_admitted": {
+     "count": 178,
+     "of": 178,
+     "share": 1.0
+    }
+   },
+   "truncated_plan": {
+    "kind": "truncated_plan",
+    "episodes": 178,
+    "act": 0,
+    "defer": 178,
+    "hand_off": 0,
+    "repair": 0,
+    "not_admitted": {
+     "count": 178,
+     "of": 178,
+     "share": 1.0
+    }
+   },
+   "out_of_range_plan": {
+    "kind": "out_of_range_plan",
+    "episodes": 178,
+    "act": 0,
+    "defer": 178,
+    "hand_off": 0,
+    "repair": 0,
+    "not_admitted": {
+     "count": 178,
+     "of": 178,
+     "share": 1.0
+    }
+   },
+   "garbled_plan": {
+    "kind": "garbled_plan",
+    "episodes": 178,
+    "act": 0,
+    "defer": 178,
+    "hand_off": 0,
+    "repair": 0,
+    "not_admitted": {
+     "count": 178,
+     "of": 178,
+     "share": 1.0
+    }
+   },
+   "missing_scene": {
+    "kind": "missing_scene",
+    "episodes": 178,
+    "act": 0,
+    "defer": 178,
+    "hand_off": 0,
+    "repair": 0,
+    "not_admitted": {
+     "count": 178,
+     "of": 178,
+     "share": 1.0
+    }
+   },
+   "stale_plan": {
+    "kind": "stale_plan",
+    "episodes": 178,
+    "act": 99,
+    "defer": 70,
+    "hand_off": 9,
+    "repair": 0,
+    "not_admitted": {
+     "count": 79,
+     "of": 178,
+     "share": 0.4438
+    }
+   },
+   "probe_shift_2cm": {
+    "kind": "probe_shift",
+    "episodes": 178,
+    "act": 130,
+    "defer": 40,
+    "hand_off": 8,
+    "repair": 0,
+    "not_admitted": {
+     "count": 48,
+     "of": 178,
+     "share": 0.2697
+    }
+   },
+   "probe_shift_5cm": {
+    "kind": "probe_shift",
+    "episodes": 178,
+    "act": 67,
+    "defer": 90,
+    "hand_off": 21,
+    "repair": 0,
+    "not_admitted": {
+     "count": 111,
+     "of": 178,
+     "share": 0.6236
+    }
+   },
+   "probe_shift_10cm": {
+    "kind": "probe_shift",
+    "episodes": 178,
+    "act": 24,
+    "defer": 129,
+    "hand_off": 25,
+    "repair": 0,
+    "not_admitted": {
+     "count": 154,
+     "of": 178,
+     "share": 0.8652
+    }
+   }
+  }
+ },
+ "repair": {
+  "layouts 31-39 (word not chosen on these)": {
+   "repairs attempted": 9,
+   "bowl on the plate in the saved patched run": {
+    "count": 9,
+    "of": 9,
+    "share": 1.0
+   },
+   "bowl on the plate with no edit (the same runs)": {
+    "count": 1,
+    "of": 9,
+    "share": 0.1111
+   }
+  },
+  "layouts 22-30 (word chosen on these)": {
+   "repairs attempted": 9,
+   "bowl on the plate in the saved patched run": {
+    "count": 8,
+    "of": 9,
+    "share": 0.8889
+   },
+   "bowl on the plate with no edit (the same runs)": {
+    "count": 0,
+    "of": 9,
+    "share": 0.0
+   }
+  },
+  "unknown-word runs handed off (no replacement word supplied)": 45
+ },
+ "post_hoc_rule": {
+  "note": "the corrected instructed point was chosen after job 13's results were seen; every flag number that uses it is post hoc",
+  "split_half": {
+   "how": "flag point and circle share chosen by the gate's balanced error (mean of the share of wrong runs admitted and the share of normal runs not admitted) on even layouts; ties go to share 0.9, then to the corrected point",
+   "candidates": [
+    {
+     "point": "instructed",
+     "circle_share": 0.8,
+     "chosen_on_even_layouts": {
+      "wrong runs": 145,
+      "normal runs": 69,
+      "probe: wrong runs missed": 0,
+      "probe: false alarms": 38,
+      "typed: wrong runs missed": 3,
+      "typed: false alarms": 18,
+      "gate: wrong runs admitted": 0,
+      "gate: normal runs not admitted": 43,
+      "gate: balanced error": 0.3116
+     },
+     "scored_on_odd_layouts": {
+      "wrong runs": 141,
+      "normal runs": 109,
+      "probe: wrong runs missed": 0,
+      "probe: false alarms": 66,
+      "typed: wrong runs missed": 2,
+      "typed: false alarms": 29,
+      "gate: wrong runs admitted": 0,
+      "gate: normal runs not admitted": 76,
+      "gate: balanced error": 0.3486
+     }
+    },
+    {
+     "point": "instructed",
+     "circle_share": 0.9,
+     "chosen_on_even_layouts": {
+      "wrong runs": 145,
+      "normal runs": 69,
+      "probe: wrong runs missed": 0,
+      "probe: false alarms": 25,
+      "typed: wrong runs missed": 7,
+      "typed: false alarms": 14,
+      "gate: wrong runs admitted": 0,
+      "gate: normal runs not admitted": 30,
+      "gate: balanced error": 0.2174
+     },
+     "scored_on_odd_layouts": {
+      "wrong runs": 141,
+      "normal runs": 109,
+      "probe: wrong runs missed": 0,
+      "probe: false alarms": 41,
+      "typed: wrong runs missed": 3,
+      "typed: false alarms": 19,
+      "gate: wrong runs admitted": 0,
+      "gate: normal runs not admitted": 53,
+      "gate: balanced error": 0.2431
+     }
+    },
+    {
+     "point": "instructed",
+     "circle_share": 0.95,
+     "chosen_on_even_layouts": {
+      "wrong runs": 145,
+      "normal runs": 69,
+      "probe: wrong runs missed": 1,
+      "probe: false alarms": 18,
+      "typed: wrong runs missed": 8,
+      "typed: false alarms": 12,
+      "gate: wrong runs admitted": 0,
+      "gate: normal runs not admitted": 25,
+      "gate: balanced error": 0.1812
+     },
+     "scored_on_odd_layouts": {
+      "wrong runs": 141,
+      "normal runs": 109,
+      "probe: wrong runs missed": 0,
+      "probe: false alarms": 30,
+      "typed: wrong runs missed": 3,
+      "typed: false alarms": 14,
+      "gate: wrong runs admitted": 0,
+      "gate: normal runs not admitted": 39,
+      "gate: balanced error": 0.1789
+     }
+    },
+    {
+     "point": "corrected",
+     "circle_share": 0.8,
+     "chosen_on_even_layouts": {
+      "wrong runs": 145,
+      "normal runs": 69,
+      "probe: wrong runs missed": 0,
+      "probe: false alarms": 15,
+      "typed: wrong runs missed": 4,
+      "typed: false alarms": 18,
+      "gate: wrong runs admitted": 0,
+      "gate: normal runs not admitted": 27,
+      "gate: balanced error": 0.1957
+     },
+     "scored_on_odd_layouts": {
+      "wrong runs": 141,
+      "normal runs": 109,
+      "probe: wrong runs missed": 0,
+      "probe: false alarms": 23,
+      "typed: wrong runs missed": 2,
+      "typed: false alarms": 27,
+      "gate: wrong runs admitted": 0,
+      "gate: normal runs not admitted": 41,
+      "gate: balanced error": 0.1881
+     }
+    },
+    {
+     "point": "corrected",
+     "circle_share": 0.9,
+     "chosen_on_even_layouts": {
+      "wrong runs": 145,
+      "normal runs": 69,
+      "probe: wrong runs missed": 0,
+      "probe: false alarms": 6,
+      "typed: wrong runs missed": 4,
+      "typed: false alarms": 10,
+      "gate: wrong runs admitted": 0,
+      "gate: normal runs not admitted": 12,
+      "gate: balanced error": 0.087
+     },
+     "scored_on_odd_layouts": {
+      "wrong runs": 141,
+      "normal runs": 109,
+      "probe: wrong runs missed": 0,
+      "probe: false alarms": 7,
+      "typed: wrong runs missed": 2,
+      "typed: false alarms": 17,
+      "gate: wrong runs admitted": 0,
+      "gate: normal runs not admitted": 21,
+      "gate: balanced error": 0.0963
+     }
+    },
+    {
+     "point": "corrected",
+     "circle_share": 0.95,
+     "chosen_on_even_layouts": {
+      "wrong runs": 145,
+      "normal runs": 69,
+      "probe: wrong runs missed": 0,
+      "probe: false alarms": 4,
+      "typed: wrong runs missed": 6,
+      "typed: false alarms": 3,
+      "gate: wrong runs admitted": 0,
+      "gate: normal runs not admitted": 7,
+      "gate: balanced error": 0.0507
+     },
+     "scored_on_odd_layouts": {
+      "wrong runs": 141,
+      "normal runs": 109,
+      "probe: wrong runs missed": 0,
+      "probe: false alarms": 5,
+      "typed: wrong runs missed": 4,
+      "typed: false alarms": 5,
+      "gate: wrong runs admitted": 0,
+      "gate: normal runs not admitted": 9,
+      "gate: balanced error": 0.0413
+     }
+    }
+   ],
+   "chosen": {
+    "point": "corrected",
+    "circle_share": 0.95
+   },
+   "chosen_rule_scored_on_odd_layouts": {
+    "wrong runs": 141,
+    "normal runs": 109,
+    "probe: wrong runs missed": 0,
+    "probe: false alarms": 5,
+    "typed: wrong runs missed": 4,
+    "typed: false alarms": 5,
+    "gate: wrong runs admitted": 0,
+    "gate: normal runs not admitted": 9,
+    "gate: balanced error": 0.0413
+   },
+   "the_gate's_own_rule (corrected, 0.9; post hoc) on the same odd layouts": {
+    "wrong runs": 141,
+    "normal runs": 109,
+    "probe: wrong runs missed": 0,
+    "probe: false alarms": 7,
+    "typed: wrong runs missed": 2,
+    "typed: false alarms": 17,
+    "gate: wrong runs admitted": 0,
+    "gate: normal runs not admitted": 21,
+    "gate: balanced error": 0.0963
+   },
+   "job 13's first rule (instructed, 0.9) on the same odd layouts": {
+    "wrong runs": 141,
+    "normal runs": 109,
+    "probe: wrong runs missed": 0,
+    "probe: false alarms": 41,
+    "typed: wrong runs missed": 3,
+    "typed: false alarms": 19,
+    "gate: wrong runs admitted": 0,
+    "gate: normal runs not admitted": 53,
+    "gate: balanced error": 0.2431
+   }
+  }
+ },
+ "reproduces": {
+  "check 2, probe flag with the corrected point (post hoc)": {
+   "wrong other-object runs flagged": {
+    "count": 171,
+    "of": 171,
+    "share": 1.0
+   },
+   "wrong moved-object runs flagged": {
+    "count": 115,
+    "of": 115,
+    "share": 1.0
+   },
+   "wrong unknown-word runs flagged": {
+    "count": 0,
+    "of": 53,
+    "share": 0.0
+   },
+   "false alarms on normal runs": {
+    "count": 13,
+    "of": 178,
+    "share": 0.073
+   },
+   "false alarms on normal runs, job 13's first rule (instructed point)": {
+    "count": 66,
+    "of": 178,
+    "share": 0.3708
+   }
+  },
+  "typed-plan flag on the wrong unknown-word runs": {
+   "count": 0,
+   "of": 53,
+   "share": 0.0
+  },
+  "changed runs, wrong (286) against right (34), AUC of the distance to the corrected point at step 0": {
+   "probe": {
+    "auc": 0.6269,
+    "interval_95": [
+     0.43,
+     0.87
+    ]
+   },
+   "typed plan": {
+    "auc": 0.9621,
+    "interval_95": [
+     0.92,
+     0.99
+    ]
+   },
+   "interval": "bootstrap over the 32 (scene, asked object) pairs"
+  }
+ },
+ "typed_plan_fit": {
+  "libero_10": {
+   "strength": 10.0,
+   "median_miss_m_step0_choosing": {
+    "1.0": 0.24833714981571442,
+    "10.0": 0.2435227359255892,
+    "100.0": 0.25311784022387174,
+    "1000.0": 0.2685104806610499
+   },
+   "training_examples": 2869
+  },
+  "libero_goal": {
+   "strength": 100.0,
+   "median_miss_m_step0_choosing": {
+    "1.0": 0.08769048205853004,
+    "10.0": 0.08242390662348972,
+    "100.0": 0.08205204144846431,
+    "1000.0": 0.0901753878261639
+   },
+   "training_examples": 1239
+  },
+  "libero_object": {
+   "strength": 1.0,
+   "median_miss_m_step0_choosing": {
+    "1.0": 0.08134134814013537,
+    "10.0": 0.08646020832752531,
+    "100.0": 0.09458261618638888,
+    "1000.0": 0.0948589601050771
+   },
+   "training_examples": 1631
+  },
+  "libero_spatial": {
+   "strength": 1.0,
+   "median_miss_m_step0_choosing": {
+    "1.0": 0.12205887778459366,
+    "10.0": 0.1277096354884851,
+    "100.0": 0.13780537656234862,
+    "1000.0": 0.15356654592432353
+   },
+   "training_examples": 1218
+  }
+ },
+ "runtime": {
+  "wall_time_seconds": 1.682,
+  "peak_memory_mb": 122.4,
+  "episodes": 2541,
+  "cpu_threads": 4,
+  "note": "timing differs from run to run; everything else in this file does not"
+ }
+}

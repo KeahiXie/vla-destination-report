@@ -1,0 +1,18 @@
+date_utc: 2026-12-13T19:30:20Z
+node: hal0384
+job_id: 65198286
+partition: main
+cpus_per_task: 8
+mem_per_node_mb: 24576
+time_limit: 1:00:00
+CPU(s): 64
+Model name: INTEL(R) XEON(R) GOLD 6538Y+
+Thread(s) per core: 1
+Core(s) per socket: 32
+Socket(s): 2
+python: 3.10.22
+torch: 2.7.1+cu126 cuda 12.6 available False
+transformers: 4.57.6
+tokenizers: 0.22.2
+numpy: 2.2.6
+mujoco: 3.8.1

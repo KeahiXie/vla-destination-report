@@ -1,0 +1,5 @@
+# Direct dependencies of the CPU package. Versions are the ones recorded in evidence/environment/pip_freeze.txt
+# (the Mac environment every experiment ran in) and evidence/amarel_benchmark/environment/pip_freeze.txt (Amarel).
+numpy==2.2.6
+PyYAML==6.0.3
+pytest==9.2.0

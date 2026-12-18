@@ -1,0 +1,397 @@
+{
+ "runs": 23808,
+ "all_match": true,
+ "checks": [
+  {
+   "section": "2",
+   "claim": "no edit: bowl on its instructed target",
+   "report": "55 of 55",
+   "computed": "55 of 55",
+   "matches": true
+  },
+  {
+   "section": "2",
+   "claim": "other instruction, no edit: bowl on the other target",
+   "report": "45 of 55",
+   "computed": "45 of 55",
+   "matches": true
+  },
+  {
+   "section": "2",
+   "claim": "starting states",
+   "report": "55",
+   "computed": "55",
+   "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "every one-layer activation swap point has 55 runs",
+   "report": "55",
+   "computed": "55",
+   "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "noun, layers 0 to 13",
+   "report": "35 to 48 of 55",
+   "computed": "35 to 48 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "noun, layers 15 to 31",
+   "report": "0",
+   "computed": "0",
+   "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "tokens after the noun: best layer",
+   "report": "16 (38 of 55)",
+   "computed": "16 (38 of 55)",
+   "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "tokens after the noun, layers 0 to 13 and 21 to 31",
+   "report": "0",
+   "computed": "0",
+   "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "tokens after the noun, layers 15 to 19",
+   "report": "works (best 16)",
+   "computed": "L15 30, L16 38, L17 30, L18 27, L19 23",
+   "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "last token, every layer",
+   "report": "0 of 55",
+   "computed": "0",
+   "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "layer 14, noun alone",
+   "report": "4 of 55",
+   "computed": "4 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "layer 14, tokens after the noun alone",
+   "report": "3 of 55",
+   "computed": "3 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "layer 14, noun and tokens after it together",
+   "report": "43 of 55",
+   "computed": "43 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "random edit of the same size (layers 8, 16, 24)",
+   "report": "0 of 55",
+   "computed": "0 of 55, 0 of 55, 0 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "new starting states: tokens after the noun, layer 17",
+   "report": "15 of 35",
+   "computed": "15 of 35",
+   "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "groups of layers at the tokens after the noun that hold a layer 14 to 19 (first 20 states)",
+   "report": "11 to 17 of 20",
+   "computed": "11 to 17 of 20",
+   "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "group layers 20 to 23, activation swap (first 20 states)",
+   "report": "2 of 20",
+   "computed": "2 of 20",
+   "matches": true
+  },
+  {
+   "section": "3.1",
+   "claim": "group layers 24 to 31, activation swap (first 20 states)",
+   "report": "0 of 20",
+   "computed": "0 of 20",
+   "matches": true
+  },
+  {
+   "section": "3.2",
+   "claim": "KV swap, one layer, every layer",
+   "report": "0 of 55",
+   "computed": "max 0 (runs per layer 20 to 55)",
+   "matches": true
+  },
+  {
+   "section": "3.2",
+   "claim": "KV layers 20 to 31",
+   "report": "26 of 55",
+   "computed": "26 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.2",
+   "claim": "KV layers 21 to 31",
+   "report": "10 of 55",
+   "computed": "10 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.2",
+   "claim": "KV layers L to 31, L = 22 to 30",
+   "report": "0",
+   "computed": "0",
+   "matches": true
+  },
+  {
+   "section": "3.2",
+   "claim": "KV layers 0 to L, L = 1 to 20",
+   "report": "0",
+   "computed": "0",
+   "matches": true
+  },
+  {
+   "section": "3.2",
+   "claim": "KV layers 0 to 21",
+   "report": "11 of 55",
+   "computed": "11 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.2",
+   "claim": "KV layers 0 to 22",
+   "report": "24 of 55",
+   "computed": "24 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.2",
+   "claim": "KV layers 0 to 23",
+   "report": "40 of 55",
+   "computed": "40 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.2",
+   "claim": "KV layers 20 to 23 alone",
+   "report": "25 of 55",
+   "computed": "25 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.2",
+   "claim": "KV layers 20 to 21",
+   "report": "1 of 55",
+   "computed": "1 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.2",
+   "claim": "KV layers 22 to 23",
+   "report": "0 of 55",
+   "computed": "0 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.2",
+   "claim": "KV layers 16 to 23",
+   "report": "38 of 55",
+   "computed": "38 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.2",
+   "claim": "KV layers 16 to 19",
+   "report": "0 of 55",
+   "computed": "0 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.2",
+   "claim": "KV noun, all 32 layers",
+   "report": "0 of 55",
+   "computed": "0 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.2",
+   "claim": "KV last, all 32 layers",
+   "report": "0 of 55",
+   "computed": "0 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.3",
+   "claim": "readable part at the six places",
+   "report": "0 of 55 at each",
+   "computed": "noun L4: 0 of 55, noun L8: 0 of 55, noun L12: 0 of 55, after_noun L16: 0 of 55, after_noun L17: 0 of 55, after_noun L18: 0 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.3",
+   "claim": "readable scaled part at the six places",
+   "report": "0 of 55 at each",
+   "computed": "noun L4: 0 of 55, noun L8: 0 of 55, noun L12: 0 of 55, after_noun L16: 0 of 55, after_noun L17: 0 of 55, after_noun L18: 0 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.3",
+   "claim": "hidden part, tokens after the noun, layer 16",
+   "report": "36 of 55",
+   "computed": "36 of 55",
+   "matches": true
+  },
+  {
+   "section": "3.4",
+   "claim": "unknown word, no edit (layouts 31 to 39)",
+   "report": "1 of 9",
+   "computed": "1 of 9",
+   "matches": true
+  },
+  {
+   "section": "3.4",
+   "claim": "activation swap, layer 16 (layouts 31 to 39)",
+   "report": "9 of 9",
+   "computed": "9 of 9",
+   "matches": true
+  },
+  {
+   "section": "3.4",
+   "claim": "KV swap, layers 16 to 23 (layouts 31 to 39)",
+   "report": "9 of 9",
+   "computed": "9 of 9",
+   "matches": true
+  },
+  {
+   "section": "3.4",
+   "claim": "random edit (layouts 31 to 39)",
+   "report": "2 of 9",
+   "computed": "2 of 9",
+   "matches": true
+  },
+  {
+   "section": "4",
+   "claim": "repair, activation swap (layouts 22 to 30)",
+   "report": "8 of 9",
+   "computed": "8 of 9",
+   "matches": true
+  }
+ ],
+ "one_layer_activation_swap": {
+  "noun": [
+   46,
+   44,
+   45,
+   48,
+   42,
+   44,
+   47,
+   46,
+   46,
+   42,
+   42,
+   38,
+   35,
+   36,
+   4,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "after_noun": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   30,
+   38,
+   30,
+   27,
+   23,
+   6,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "last": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "note": "post hoc: tried on Dec 18 after every result of job 13 and its checks was seen",
+ "radius_cm": {
+  "libero_10": 3.02,
+  "libero_goal": 1.77,
+  "libero_object": 0.69,
+  "libero_spatial": 2.02
+ },
+ "changed_runs": {
+  "not in its usual place": {
+   "went wrong": 278,
+   "went right": 9
+  },
+  "in its usual place": {
+   "went wrong": 8,
+   "went right": 25
+  }
+ },
+ "gates": {
+  "lookup only": {
+   "wrong runs let through": [
+    8,
+    286
+   ],
+   "normal runs stopped": [
+    15,
+    178
+   ],
+   "right runs stopped": [
+    9,
+    34
+   ]
+  },
+  "probe flag only": {
+   "wrong runs let through": [
+    0,
+    286
+   ],
+   "normal runs stopped": [
+    13,
+    178
+   ],
+   "right runs stopped": [
+    33,
+    34
+   ]
+  },
+  "typed-plan flag only": {
+   "wrong runs let through": [
+    6,
+    286
+   ],
+   "normal runs stopped": [
+    27,
+    178
+   ],
+   "right runs stopped": [
+    14,
+    34
+   ]
+  },
+  "probe and typed plan (the gate)": {
+   "wrong runs let through": [
+    0,
+    286
+   ],
+   "normal runs stopped": [
+    33,
+    178
+   ],
+   "right runs stopped": [
+    34,
+    34
+   ]
+  },
+  "lookup and typed plan (no activations)": {
+   "wrong runs let through": [
+    0,
+    286
+   ],
+   "normal runs stopped": [
+    37,
+    178
+   ],
+   "right runs stopped": [
+    19,
+    34
+   ]
+  }
+ },
+ "suites_of_the_changed_runs": [
+  "libero_object"
+ ]
+}

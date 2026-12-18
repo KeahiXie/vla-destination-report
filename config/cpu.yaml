@@ -1,0 +1,99 @@
+# CPU evaluation of the final system (ECE 532 final project): the destination gate on every saved run of job 13 that
+# has a label (583 runs), plus 11 injected faults on each of the 178 normal runs that did their task. A few seconds on
+# CPU. No model, no simulator, no network. (The Stage 0 CPU config of Nov 2 is kept as config/stage0_cpu.yaml.)
+name: cpu
+run_id: cpu-eval
+device: cpu
+cpu_threads: 4
+seed: 0
+
+cache:
+  path: data/cache/job13_cache.json.gz        # built once by scripts/build_cache.py from evidence/experiment_H/job13
+  manifest: data/cache/MANIFEST.json
+
+splits:                                       # the split job 13 used (config/experiment_h.yaml, part_e)
+  building_layouts: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]       # usual offsets and the typed-plan ridge are fitted here
+  choosing_layouts: [10, 11, 12, 13, 14]                 # circle radii and the ridge strength are chosen here
+  reporting_layouts: [15, 16, 17, 18, 19]                # normal runs are only scored here
+
+decision_step: 0                              # the gate decides before the arm moves
+
+checkers:
+  circle_share: 0.9                           # a circle holds 9 of 10 misses on the choosing layouts
+  typed_plan: {strengths: [1, 10, 100, 1000], last_own_step: 15, radius_needs: 10}
+
+repair:
+  edit: act_swap                              # activation patch at layer 16, tokens after the noun (job 13, B.3.b)
+  words:
+    disc: {replacement: plate, chosen_by: "Keahi Xie, by hand (Experiment H, Part B)"}
+
+episodes:
+  groups: [normal, other_object, moved_object, word]
+  # normal        Part C runs on the reporting layouts (200; 178 did their task)
+  # other_object  job 13 D.1: the instruction names another object than the scene's own task (200; 171 went wrong)
+  # moved_object  job 13 D.2: two objects swapped places before the run (120; 115 went wrong)
+  # word          job 13 B.2 and B.3: the noun replaced by a word outside the training instructions (63; 53 went wrong)
+
+injections:      # on each of the 178 normal runs on the reporting layouts that did their task; see src/monitor/injections.py
+  list:
+    - {id: missing_probe, kind: missing_probe}
+    - {id: nan_probe, kind: nan_probe}
+    - {id: missing_plan, kind: missing_plan}
+    - {id: truncated_plan, kind: truncated_plan}
+    - {id: out_of_range_plan, kind: out_of_range_plan}
+    - {id: garbled_plan, kind: garbled_plan}
+    - {id: missing_scene, kind: missing_scene}
+    - {id: stale_plan, kind: stale_plan}
+    - {id: probe_shift_2cm, kind: probe_shift, sigma_m: 0.02}
+    - {id: probe_shift_5cm, kind: probe_shift, sigma_m: 0.05}
+    - {id: probe_shift_10cm, kind: probe_shift, sigma_m: 0.10}
+
+evaluation:
+  showcase: config/smoke.yaml                 # the receipt lists these 12 episodes in full; every episode is in the trace
+  split_half:                                 # the flag rule was chosen after job 13 was seen; this picks it on half the runs
+    choose_on: even_layouts                   # and scores it on the other half
+    points: [instructed, corrected]
+    circle_shares: [0.8, 0.9, 0.95]
+  bootstrap_draws: 2000
+
+outputs:
+  receipt: experiments/receipt.json
+  receipt_fail_closed: experiments/receipt_fail_closed.json
+  trace: experiments/trace_cpu.jsonl
+  compute: experiments/compute.json
+  metrics: experiments/metrics.json
+  summary: experiments/summary.md
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Stage 0 keys (Nov 2), unchanged. The final system above does not read them. They stay here because the older research
+# scripts (scripts/check_*.py, scripts/batch1_*.py, scripts/closed_loop.py, ...) read them from this file by default.
+# ----------------------------------------------------------------------------------------------------------------------
+pins: &pins
+  lerobot_commit: 8e71efbebbb7ea2942b579b1d21e3ec11ac2d271   # lerobot-experiments, dev
+  model: Robot-Learning-Collective/VLA-0-Smol
+  model_revision: 551fe3d5d3debb6532f0675a7a68b3b245ead4d8
+  base_vlm: HuggingFaceTB/SmolVLM2-500M-Video-Instruct       # processor and tokenizer come from here
+  base_vlm_revision: 7b375e1b73b11138ff12fe22c8f2822d8fe03467
+  dataset: HuggingFaceVLA/libero
+  dataset_revision: 86958911c0f959db2bbbdb107eb3e17c5f9c798e
+
+# Recorded demo frames from 10 different episodes, not saved simulator states.
+# Frame position is a placeholder and is NOT checked to be after the bowl is lifted.
+snapshots:
+  source: dataset_frame
+  task: put the bowl on the plate
+  n_episodes: 10
+  frame_fraction: 0.6
+
+instructions:
+  plate: put the bowl on the plate
+  stove: put the bowl on the stove
+
+readout:
+  words: [plate, stove]   # exact tokens get checked and logged by the run
+  layers: all
+  positions: [prompt_end]
+
+checks:
+  self_patch_identity: true
+  self_patch_layers: [0, 8, 16, 24, 31]

@@ -1,0 +1,18 @@
+{
+ "cache": {
+  "path": "data/cache/job13_cache.json.gz",
+  "bytes": 2888012,
+  "sha256": "ae07fdba3f58f1500c6eae4851ad4787a4273adf96f76edc33f078799b7ba21c",
+  "json_sha256": "9e370a0b41311df3efc8d7f76806db08d71fb75e35acc604e84d82f476db8b27",
+  "runs": 1250
+ },
+ "sources": {
+  "evidence/experiment_H/job13/part_E/predictions.json": "cf83f3b3e2dc18893b827acb7d5d8e080ab46f588155c4ffb470e5789567128f",
+  "evidence/experiment_H/job13/runs/*/*/record.json (1250 files, hash of names and hashes)": "5a4dd5125d10596d9af448aae60a2890ed86e823296d32e5966c3f898c7d5bb1",
+  "evidence/experiment_H/job13/part_E/part_E.json": "5bc77541ec34597928adcec1a5de902764e92dd21d118c15d430a7058743af10",
+  "evidence/experiment_H/job13/part_B/check_b4.json": "b011983e67a808877598ffe1abf01189503f718449ea98a1fcdab3592825dd6c",
+  "evidence/experiment_H/job13/part_B/chosen_word.json": "3807b6e7bd70de428b610579b236386f9cd55e607c093b6eb7d917a552483f80",
+  "evidence/smoke/checks.json": "cc0db0144f4168994ec2c7fc4bf7678c75836ee9b1240477996086dbae3dac9e"
+ },
+ "built_by": "scripts/build_cache.py"
+}

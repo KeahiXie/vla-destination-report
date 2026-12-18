@@ -1,0 +1,12 @@
+{
+ "path": "data/cache/findings_runs.jsonl.gz",
+ "bytes": 526039,
+ "sha256": "4a2e16d64523f8f9b0454bb9868bd0475560c95ecc814a4ad714244b3c73100f",
+ "runs": 23808,
+ "sources": {
+  "evidence/experiment_AB/main/runs/*/record.json (15943 files, hash of names and hashes)": "715db8c4ef9d427718682f66232edf1490f512e8b1b17acc0ae0360a33635e9b",
+  "evidence/experiment_AB_step3/main/runs/*/record.json (7735 files, hash of names and hashes)": "4de5e4a5e14981c13e9ef7fca3650819ab4e51c54dbd5acf28dd9811c7ef7e8b",
+  "evidence/experiment_H/job13/runs/b*/*/record.json (130 files, hash of names and hashes)": "1d1d2d34a4f8ebb55e6be86f391943c60e0b50966fb2fdacbf96b8d44e5bcf84"
+ },
+ "built_by": "scripts/build_findings_cache.py"
+}
