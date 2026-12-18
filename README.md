@@ -8,7 +8,7 @@ A robot is holding a bowl. Change one word in its instruction from “plate” t
 
 We tested this in VLA-0-Smol (0.5B) on LIBERO. By copying selected activations between two passes on the same images, we mapped where an edit could redirect the bowl. **That map guided a repair that increased successful placements from 1 of 9 to 9 of 9.**
 
-[Watch the 84-second demo](media/VLA_robot_demo_2026-12-14.mp4) · [Reproduce the results](#cpu-reproduction) · [Inspect the steering results](experiments/findings.md) · [Review the monitor evaluation](experiments/summary.md)
+[Read the full report](report/report.pdf) · [Watch the 84-second demo](media/VLA_robot_demo_2026-12-14.mp4) · [Reproduce the results](#cpu-reproduction) · [Inspect the steering results](experiments/findings.md) · [Review the monitor evaluation](experiments/summary.md)
 
 ## Where an edit changes the destination
 
